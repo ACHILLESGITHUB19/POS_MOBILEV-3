@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="/staff.css">
+<title>Staff Dashboard</title>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="brandname">
+    <div class="logo">
+      <img src="/logo.png" alt="Logo" class="logo-img">
+    </div>
+    <h2>G'ray Countryside Cafe Est.2018</h2>
+    <h5>Contact Number: 0997-4600154</h5>
+  </div>
+  <div class="logout-container">
+    <a href="/logout"><button>Logout</button></a>
+  </div>
+</nav>
+
+<!-- DASHBOARD -->
+<div class="staffdashboard">
+  <!-- Hidden Receipt for Printing -->
+<div id="receipt" style="display: none;">
+  <div style="text-align: center; margin-bottom: 15px;">
+    <h2>G'RAY COUNTRYSIDE CAFE</h2>
+    <p>Est. 2018</p>
+    <p>Contact: (XXX) XXX-XXXX</p>
+    <div class="separator"></div>
+  </div>
+  
+  <p style="text-align: center;"><strong>ORDER RECEIPT</strong></p>
+  <p id="receiptOrderType" style="text-align: center;">[Order Type]</p>
+  <p id="receiptDateTime" style="text-align: center;">[Date/Time]</p>
+  <div class="separator"></div>
+  
+  <table id="receiptTable">
+    <thead>
+      <tr>
+        <th style="display: none;">Item</th>
+        <th style="display: none;">Qty</th>
+        <th style="display: none;">Price</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Items will be inserted here -->
+    </tbody>
+  </table>
+  
+  <div class="separator"></div>
+  
+  <div class="totals-section">
+    <p>
+      <span>Subtotal:</span>
+      <span>₱<span id="receiptSubtotal">0.00</span></span>
+    </p>
+    <p>
+      <span>Tax (10%):</span>
+      <span>₱<span id="receiptTax">0.00</span></span>
+    </p>
+    <h3>
+      <span>TOTAL:</span>
+      <span>₱<span id="receiptTotal">0.00</span></span>
+    </h3>
+  <div class="receipt-footer">
+    <p><strong>Thank you for your order!</strong></p>
+    <p>Please come again</p>
+    <p>*** For school purposes only ***</p>
+    <p>Receipt ID: <span id="receiptId">[ID]</span></p>
+  </div>
+</div>
+  <hr>
+  <div style="text-align: center; margin-top: 30px;">
+    <p><strong>Thank you for your order!</strong></p>
+    <p>Please come again</p>
+    <p>*** This receipt is for school purposes only ***</p>
+  </div>
+</div>
+
+
+  <div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <h2>Categories</h2>
+
+      <button class="category-btn active" id="category1" data-category="all">All Items</button>
+      <br>
+      <button class="category-btn" id="category2" data-category="Rice">Rice Bowl Meal</button>
+      <br>
+      <button class="category-btn" id="category3" data-category="Sizzling">Hot Sizzlers</button>
+      <br>
+      <button class="category-btn" id="category4" data-category="Party">Party Tray</button>
+      <br>
+      <button class="category-btn" id="category5" data-category="Drink">Drinks</button>
+      <br>
+      <button class="category-btn" id="category6" data-category="Cafe">Coffee & Tea</button>
+      <br>
+      <button class="category-btn" id="category7" data-category="Milk">Milk Tea</button>
+      <br>
+      <button class="category-btn" id="category8" data-category="Frappe">Frappe</button>
+
+      <footer>&copy; 2026 For School Purposes Only. All rights reserved.</footer>
+    </div>
+
+    <!-- CENTER -->
+    <div class="center">
+      <input type="text" class="search" placeholder="Search Menu" onkeyup="searchFood(this.value)">
+      
+      <!-- Menu container for dynamic buttons -->
+      <div id="menuContainer" class="menu-grid">
+        <!-- Menu will be dynamically inserted here -->
+      </div>
+    </div>
+
+    <!-- CART -->
+    <div class="cart">
+      <h3>Bills</h3>
+     
+      <p>Order Type: <span id="orderTypeDisplay">None</span></p>
+      <ul id="cartList"></ul>
+
+      <div class="totals">
+        <p>Subtotal: ₱<span id="subtotal">0.00</span></p>
+        <p>Tax (10%): ₱<span id="tax">0.00</span></p>
+        <h3>Total Cash: ₱<span id="total">0.00</span></h3>
+        <button onclick="DineIn()">Dine In</button>
+        <button onclick="Takeout()">Take Out</button>
+        <button onclick="printReceipt()">Print Receipt</button>
+      </div>
+
+      <button class="pay-btn" onclick="charge()">Pay</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- Hidden Receipt for Printing -->
+<div id="receipt" style="display: none;">
+  <h2>G'ray Countryside Cafe</h2>
+  <p>Order Receipt</p>
+  <p id="receiptOrderType">Order Type: None</p>
+  <table id="receiptTable">
+    <thead>
+      <tr>
+        <th>Item</th>
+        <th>Qty</th>
+        <th>Price</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+  <p>Subtotal: ₱<span id="receiptSubtotal">0.00</span></p>
+  <p>Tax (10%): ₱<span id="receiptTax">0.00</span></p>
+  <h3>Total: ₱<span id="receiptTotal">0.00</span></h3>
+  <p>Thank you for your order!</p>
+</div>
+
+<script>
+// ============================
+// GLOBAL STATE VARIABLES
+// ============================
+let cart = [];
+let orderType = null;
+let currentCategory = 'all';
+
+// ============================
+// DATA - Your product catalog
+// ============================
+const products = [
+  // Rice Bowl Meal
+  { name: 'Korean Spicy Bulgogi (Pork)', price: 158, category: 'Rice' },
+  { name: 'Korean Salt and Pepper (Pork)', price: 158, category: 'Rice' },
+  { name: 'Crispy Pork Lechon Kawali', price: 158, category: 'Rice' },
+  { name: 'Cream Dory Fish Fillet', price: 138, category: 'Rice' },
+  { name: 'Buttered Honey Chicken', price: 128, category: 'Rice' },
+  { name: 'Buttered Spicy Chicken', price: 128, category: 'Rice' },
+  { name: 'Chicken Adobo', price: 128, category: 'Rice' },
+  { name: 'Pork Shanghai', price: 128, category: 'Rice' },
+  
+  // Hot Sizzlers
+  { name: 'Sizzling Pork Sisig', price: 168, category: 'Sizzling' },
+  { name: 'Sizzling Liempo', price: 168, category: 'Sizzling' },
+  { name: 'Sizzling Porkchop', price: 148, category: 'Sizzling' },
+  { name: 'Sizzling Fried Chicken', price: 148, category: 'Sizzling' },
+  
+  // Party Tray
+  { name: 'Pancit Bihon (S)', price: 300, category: 'Party' },
+  { name: 'Pancit Bihon (M)', price: 500, category: 'Party' },
+  { name: 'Pancit Bihon (L)', price: 700, category: 'Party' },
+  { name: 'Pancit Canton (S)', price: 300, category: 'Party' },
+  { name: 'Pancit Canton (M)', price: 500, category: 'Party' },
+  { name: 'Pancit Canton (L)', price: 700, category: 'Party' },
+  { name: 'Spaghetti (S)', price: 400, category: 'Party' },
+  { name: 'Spaghetti (M)', price: 700, category: 'Party' },
+  { name: 'Spaghetti (L)', price: 1000, category: 'Party' },
+  
+  // Drinks
+  { name: 'Cucumber Lemonade (Glass)', price: 38, category: 'Drink' },
+  { name: 'Cucumber Lemonade (Pitcher)', price: 108, category: 'Drink' },
+  { name: 'Blue Lemonade (Glass)', price: 38, category: 'Drink' },
+  { name: 'Blue Lemonade (Pitcher)', price: 108, category: 'Drink' },
+  { name: 'Red Tea (Glass)', price: 38, category: 'Drink' },
+  { name: 'Soda (Mismo)', price: 28, category: 'Drink' },
+  { name: 'Soda 1.5L', price: 118, category: 'Drink' },
+  
+  // Coffee & Tea
+  { name: 'Cafe Americano Tall', price: 88, category: 'Cafe' },
+  { name: 'Cafe Americano Grande', price: 108, category: 'Cafe' },
+  { name: 'Cafe Latte Tall', price: 108, category: 'Cafe' },
+  { name: 'Cafe Latte Grande', price: 128, category: 'Cafe' },
+  { name: 'Caramel Macchiato Tall', price: 108, category: 'Cafe' },
+  { name: 'Caramel Macchiato Grande', price: 128, category: 'Cafe' },
+  
+  // Milk Tea
+  { name: 'Milk Tea Regular HC', price: 68, category: 'Milk' },
+  { name: 'Milk Tea Regular MC', price: 88, category: 'Milk' },
+  { name: 'Matcha Green Tea HC', price: 78, category: 'Milk' },
+  { name: 'Matcha Green Tea MC', price: 88, category: 'Milk' },
+  
+  // Frappe
+  { name: 'Matcha Green Tea HC', price: 108, category: 'Frappe' },
+  { name: 'Matcha Green Tea MC', price: 138, category: 'Frappe' },
+  { name: 'Cookies & Cream HC', price: 98, category: 'Frappe' },
+  { name: 'Cookies & Cream MC', price: 128, category: 'Frappe' }
+];
+
+// ============================
+// CATEGORY FUNCTIONS
+// ============================
+function initCategoryButtons() {
+  // Get all category buttons by ID
+  const category1 = document.getElementById('category1');
+  const category2 = document.getElementById('category2');
+  const category3 = document.getElementById('category3');
+  const category4 = document.getElementById('category4');
+  const category5 = document.getElementById('category5');
+  const category6 = document.getElementById('category6');
+  const category7 = document.getElementById('category7');
+  const category8 = document.getElementById('category8');
+  
+  // Add click event listeners
+  if (category1) category1.onclick = () => filterCategory('all');
+  if (category2) category2.onclick = () => filterCategory('Rice');
+  if (category3) category3.onclick = () => filterCategory('Sizzling');
+  if (category4) category4.onclick = () => filterCategory('Party');
+  if (category5) category5.onclick = () => filterCategory('Drink');
+  if (category6) category6.onclick = () => filterCategory('Cafe');
+  if (category7) category7.onclick = () => filterCategory('Milk');
+  if (category8) category8.onclick = () => filterCategory('Frappe');
+}
+
+function filterCategory(category) {
+  currentCategory = category;
+  
+  // Update active state
+  const buttons = document.querySelectorAll('.category-btn');
+  buttons.forEach(btn => {
+    btn.classList.remove('active');
+  });
+  
+  // Set active button
+  const activeBtn = document.querySelector(`[data-category="${category}"]`);
+  if (activeBtn) {
+    activeBtn.classList.add('active');
+  }
+  
+  // Render menu
+  renderMenu();
+}
+
+function renderMenu() {
+  const container = document.getElementById('menuContainer');
+  if (!container) return;
+  
+  container.innerHTML = '';
+  
+  // Filter products
+  const filteredProducts = currentCategory === 'all'
+    ? products
+    : products.filter(item => item.category === currentCategory);
+  
+  if (filteredProducts.length === 0) {
+    container.innerHTML = '<p>No items available</p>';
+    return;
+  }
+  
+  // Group products by category for display
+  const grouped = {};
+  filteredProducts.forEach(product => {
+    if (!grouped[product.category]) {
+      grouped[product.category] = [];
+    }
+    grouped[product.category].push(product);
+  });
+  
+  // Create HTML structure
+  for (const category in grouped) {
+    const categoryDiv = document.createElement('div');
+    categoryDiv.className = 'menu-category';
+    
+    const categoryTitle = document.createElement('h4');
+    categoryTitle.textContent = getCategoryDisplayName(category);
+    categoryDiv.appendChild(categoryTitle);
+    
+    const menuRow = document.createElement('div');
+    menuRow.className = 'menu-row';
+    
+    grouped[category].forEach(product => {
+      const button = document.createElement('button');
+      button.textContent = `${product.name} - ₱${product.price.toFixed(2)}`;
+      
+      // Add onclick based on category
+      switch(category) {
+        case 'Rice':
+          button.onclick = () => RiceBowlMeal(product.name, product.price);
+          break;
+        case 'Sizzling':
+          button.onclick = () => HotSizzlers(product.name, product.price);
+          break;
+        case 'Party':
+          button.onclick = () => PartyTray(product.name, product.price);
+          break;
+        case 'Drink':
+          button.onclick = () => Drinks(product.name, product.price);
+          break;
+        case 'Cafe':
+          button.onclick = () => Coffee(product.name, product.price);
+          break;
+        case 'Milk':
+          button.onclick = () => MilkTea(product.name, product.price);
+          break;
+        case 'Frappe':
+          button.onclick = () => Frappe(product.name, product.price);
+          break;
+        default:
+          button.onclick = () => addItem(product.name, product.price);
+      }
+      
+      menuRow.appendChild(button);
+    });
+    
+    categoryDiv.appendChild(menuRow);
+    container.appendChild(categoryDiv);
+  }
+}
+
+function getCategoryDisplayName(category) {
+  const displayNames = {
+    'Rice': 'Rice Bowl Meal',
+    'Sizzling': 'Hot Sizzlers',
+    'Party': 'Party Tray',
+    'Drink': 'Drinks',
+    'Cafe': 'Coffee & Tea',
+    'Milk': 'Milk Tea',
+    'Frappe': 'Frappe'
+  };
+  return displayNames[category] || category;
+}
+
+// ============================
+// SEARCH FUNCTION
+// ============================
+function searchFood(value) {
+  value = value.toLowerCase().trim();
+  
+  // Get all menu item buttons
+  const buttons = document.querySelectorAll('#menuContainer .menu-row button');
+  
+  buttons.forEach(button => {
+    const buttonText = button.textContent.toLowerCase();
+    button.style.display = buttonText.includes(value) ? '' : 'none';
+  });
+  
+  // Also check category titles
+  const categories = document.querySelectorAll('#menuContainer .menu-category');
+  categories.forEach(category => {
+    const buttonsInCategory = category.querySelectorAll('.menu-row button');
+    const visibleButtons = Array.from(buttonsInCategory).filter(btn => 
+      btn.style.display !== 'none'
+    );
+    
+    // Show/hide category based on if it has visible items
+    category.style.display = visibleButtons.length > 0 ? '' : 'none';
+  });
+}
+
+// ============================
+// CART FUNCTIONS
+// ============================
+function addToCart(name, price) {
+  const existingItem = cart.find(item => item.name === name);
+  
+  if (existingItem) {
+    existingItem.qty++;
+  } else {
+    cart.push({ 
+      name: name, 
+      price: price, 
+      qty: 1 
+    });
+  }
+  
+  renderCart();
+  showAddNotification(name);
+}
+
+function removeItem(index) {
+  if (cart[index].qty > 1) {
+    cart[index].qty--;
+  } else {
+    cart.splice(index, 1);
+  }
+  
+  renderCart();
+}
+
+function renderCart() {
+  const list = document.getElementById('cartList');
+  const subtotalEl = document.getElementById('subtotal');
+  const taxEl = document.getElementById('tax');
+  const totalEl = document.getElementById('total');
+  
+  if (!list) return;
+  
+  list.innerHTML = '';
+  
+  let subtotal = 0;
+  
+  cart.forEach((item, index) => {
+    const itemTotal = item.price * item.qty;
+    subtotal += itemTotal;
+    
+    const li = document.createElement('li');
+    li.innerHTML = `
+      <span>${item.name} x${item.qty}</span>
+      <span>₱${itemTotal.toFixed(2)}</span>
+      <button onclick="removeItem(${index})" class="remove-btn">✕</button>
+    `;
+    list.appendChild(li);
+  });
+  
+  const tax = subtotal * 0.10;
+  const total = subtotal + tax;
+  
+  if (subtotalEl) subtotalEl.textContent = subtotal.toFixed(2);
+  if (taxEl) taxEl.textContent = tax.toFixed(2);
+  if (totalEl) totalEl.textContent = total.toFixed(2);
+}
+
+function showAddNotification(itemName) {
+  // Create notification element
+  const notification = document.createElement('div');
+  notification.style.cssText = `
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #4CAF50;
+    color: white;
+    padding: 15px;
+    border-radius: 5px;
+    z-index: 1000;
+    animation: slideIn 0.3s ease;
+  `;
+  notification.textContent = `✓ Added ${itemName} to cart`;
+  
+  document.body.appendChild(notification);
+  
+  // Remove after 2 seconds
+  setTimeout(() => {
+    notification.remove();
+  }, 2000);
+}
+
+// ============================
+// ORDER TYPE FUNCTIONS
+// ============================
+function DineIn() {
+  orderType = "Dine In";
+  document.getElementById("orderTypeDisplay").textContent = orderType;
+}
+
+function Takeout() {
+  orderType = "Take Out";
+  document.getElementById("orderTypeDisplay").textContent = orderType;
+  
+}
+
+// ============================
+// RECEIPT FUNCTIONS
+// ============================
+function printReceipt() {
+  if (!cart.length) {
+    alert("Cart is empty! Cannot print receipt.");
+    return;
+  }
+  
+  if (!orderType) {
+    alert("Please select Dine In or Take Out first!");
+    return;
+  }
+
+  // Calculate totals
+  let subtotal = 0;
+  const itemsHtml = cart.map(item => {
+    const itemTotal = item.price * item.qty;
+    subtotal += itemTotal;
+    // Split long item names into multiple lines if needed
+    const name = item.name.length > 24 ? 
+      `${item.name.substring(0, 22)}...` : item.name;
+    
+    return `
+      <tr>
+        <td style="text-align: left; padding: 2px 0; font-size: 10px; max-width: 140px; word-wrap: break-word;">
+          ${name}
+        </td>
+        <td style="text-align: center; padding: 2px 0; font-size: 10px; font-weight: bold; width: 20px;">
+          x${item.qty}
+        </td>
+        <td style="text-align: right; padding: 2px 0; font-size: 10px; width: 60px;">
+          ₱${itemTotal.toFixed(2)}
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  const tax = parseFloat((subtotal * 0.10).toFixed(2));
+  const total = parseFloat((subtotal + tax).toFixed(2));
+
+  // Generate receipt ID
+  const receiptId = 'RCPT' + Date.now().toString().slice(-6);
+  
+  // Get current date and time
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-PH', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric'
+  });
+  const timeStr = now.toLocaleTimeString('en-PH', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true
+  });
+
+  // Create a completely separate window for printing
+  const printWindow = window.open('', '_blank', 'width=350,height=600');
+  
+  // Write the receipt HTML directly to the new window
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>Receipt</title>
+      <meta charset="UTF-8">
+      <style>
+        /* 80mm receipt size styling */
+        @page {
+          size: 80mm auto;
+          margin: 0;
+          margin-top: 5mm;
+          margin-bottom: 5mm;
+        }
+        
+        @media print {
+          html, body {
+            width: 80mm !important;
+            min-width: 80mm !important;
+            max-width: 80mm !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: hidden !important;
+          }
+          
+          body {
+            font-size: 10px !important;
+            line-height: 1 !important;
+          }
+          
+          /* Hide print button */
+          .no-print {
+            display: none !important;
+          }
+          
+          /* Prevent page breaks */
+          .receipt-container {
+            page-break-inside: avoid;
+            page-break-after: avoid;
+            page-break-before: avoid;
+          }
+        }
+        
+        /* Base styling for screen preview */
+        body {
+          font-family: 'Courier New', monospace, monospace;
+          font-size: 10px;
+          line-height: 1;
+          margin: 0;
+          padding: 0;
+          width: 80mm;
+          min-width: 80mm;
+          max-width: 80mm;
+          background: white;
+          color: black;
+        }
+        
+        .receipt-container {
+          width: 80mm;
+          min-width: 80mm;
+          max-width: 80mm;
+          padding: 5mm;
+          box-sizing: border-box;
+          margin: 0 auto;
+          background: white;
+        }
+        
+        /* Header section */
+        .header {
+          text-align: center;
+          margin-bottom: 3mm;
+        }
+        
+        .shop-name {
+          font-size: 11px;
+          font-weight: bold;
+          margin: 1mm 0;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+        }
+        
+        .shop-details {
+          font-size: 9px;
+          margin: 0.5mm 0;
+          line-height: 1.1;
+        }
+        
+        .separator {
+          border-top: 1px dashed #000;
+          margin: 2mm 0;
+          width: 100%;
+        }
+        
+        /* Order info */
+        .order-info {
+          text-align: center;
+          margin: 2mm 0;
+        }
+        
+        .receipt-title {
+          font-size: 10px;
+          font-weight: bold;
+          margin: 1mm 0;
+          text-transform: uppercase;
+        }
+        
+        .order-details {
+          font-size: 9px;
+          margin: 0.5mm 0;
+          line-height: 1.1;
+        }
+        
+        /* Items table */
+        .items-table {
+          width: 100%;
+          border-collapse: collapse;
+          margin: 2mm 0;
+          table-layout: fixed;
+        }
+        
+        .items-table td {
+          padding: 1px 0;
+          vertical-align: top;
+          line-height: 1.1;
+        }
+        
+        /* Column widths for 80mm paper */
+        .item-name-col {
+          width: 45mm;  /* 56% */
+          max-width: 45mm;
+          text-align: left;
+          word-wrap: break-word;
+          font-size: 9px;
+        }
+        
+        .item-qty-col {
+          width: 8mm;   /* 10% */
+          text-align: center;
+          font-weight: bold;
+          font-size: 9px;
+        }
+        
+        .item-price-col {
+          width: 17mm;  /* 21% */
+          text-align: right;
+          font-size: 9px;
+        }
+        
+        /* Totals section */
+        .totals-section {
+          margin-top: 3mm;
+        }
+        
+        .total-row {
+          display: flex;
+          justify-content: space-between;
+          margin: 0.5mm 0;
+          font-size: 9px;
+        }
+        
+        .grand-total {
+          display: flex;
+          justify-content: space-between;
+          margin: 1mm 0;
+          padding-top: 1mm;
+          border-top: 2px solid #000;
+          font-size: 11px;
+          font-weight: bold;
+        }
+        
+        /* Footer */
+        .footer {
+          text-align: center;
+          margin-top: 3mm;
+          font-size: 8px;
+          border-top: 1px dashed #000;
+          padding-top: 2mm;
+          line-height: 1.1;
+        }
+        
+        .thank-you {
+          font-weight: bold;
+          margin: 1mm 0;
+        }
+        
+        .footer-text {
+          margin: 0.5mm 0;
+        }
+        
+        /* Print button (visible only on screen) */
+        .print-btn {
+          display: block;
+          width: 100%;
+          margin: 5mm auto;
+          padding: 2mm;
+          background: #4CAF50;
+          color: white;
+          border: none;
+          border-radius: 2mm;
+          font-size: 10px;
+          cursor: pointer;
+          text-align: center;
+          font-family: Arial, sans-serif;
+        }
+        
+        .print-btn:hover {
+          background: #45a049;
+        }
+        
+        /* Utility classes */
+        .text-left { text-align: left; }
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .bold { font-weight: bold; }
+        .uppercase { text-transform: uppercase; }
+        
+        /* Break long text */
+        .break-word {
+          word-wrap: break-word;
+          word-break: break-word;
+        }
+      </style>
+    </head>
+    <body>
+      <div class="receipt-container">
+        <!-- Header -->
+        <div class="header">
+          <div class="shop-name">G'RAY COUNTRYSIDE CAFE</div>
+          <div class="shop-details">Est. 2018</div>
+          <div class="shop-details">Contact: (XXX) XXX-XXXX</div>
+          <div class="separator"></div>
+        </div>
+        
+        <!-- Order Information -->
+        <div class="order-info">
+          <div class="receipt-title">order receipt</div>
+          <div class="order-details">Type: ${orderType}</div>
+          <div class="order-details">${dateStr} ${timeStr}</div>
+          <div class="order-details">ID: ${receiptId}</div>
+          <div class="separator"></div>
+        </div>
+        
+        <!-- Items List -->
+        <table class="items-table">
+          <tbody>
+            ${itemsHtml}
+          </tbody>
+        </table>
+        
+        <div class="separator"></div>
+        
+        <!-- Totals -->
+        <div class="totals-section">
+          <div class="total-row">
+            <span>Subtotal:</span>
+            <span>₱${subtotal.toFixed(2)}</span>
+          </div>
+          <div class="total-row">
+            <span>Tax (10%):</span>
+            <span>₱${tax.toFixed(2)}</span>
+          </div>
+          <div class="grand-total">
+            <span>TOTAL:</span>
+            <span>₱${total.toFixed(2)}</span>
+          </div>
+        </div>
+        
+        <div class="separator"></div>
+        
+        <!-- Footer -->
+        <div class="footer">
+          <div class="thank-you">Thank you for your order!</div>
+          <div class="footer-text">Please come again</div>
+          <div class="footer-text">*** For school purposes only ***</div>
+        </div>
+        
+        <!-- Print Button (hidden when printing) -->
+        <button class="print-btn no-print" onclick="window.print()">
+          🖨️ PRINT RECEIPT
+        </button>
+      </div>
+      
+      <script>
+        // Auto-print on load
+        window.onload = function() {
+          // Small delay to ensure all styles are loaded
+          setTimeout(function() {
+            // Focus the window
+            window.focus();
+            
+            // Print with settings for POS printer
+            try {
+              // Try to set POS printer friendly settings
+              const printSettings = {
+                silent: false,
+                printBackground: false,
+                margins: {
+                  marginType: 'custom',
+                  top: 0,
+                  bottom: 0,
+                  left: 0,
+                  right: 0
+                },
+                scaleFactor: 100,
+                pagesPerSheet: 1,
+                collate: true,
+                color: false,
+                duplexMode: 'simplex',
+                landscape: false,
+                headerFooterEnabled: false
+              };
+              
+              // Print
+              window.print();
+              
+            } catch (error) {
+              // Fallback to standard print
+              console.log('Print settings error:', error);
+              window.print();
+            }
+          }, 300);
+        };
+        
+        // Close window after printing
+        let printed = false;
+        window.onafterprint = function() {
+          printed = true;
+          setTimeout(function() {
+            if (!window.closed) {
+              window.close();
+            }
+          }, 500);
+        };
+        
+        // Safety close after 10 seconds
+        setTimeout(function() {
+          if (!printed && !window.closed) {
+            window.close();
+          }
+        }, 10000);
+      <\/script>
+    </body>
+    </html>
+  `);
+  
+  printWindow.document.close();
+  
+  // Focus the window
+  printWindow.focus();
+}
+
+// ============================
+// PAYMENT FUNCTION
+// ============================
+// ============================
+// PAYMENT FUNCTION - UPDATED
+// ============================
+async function charge() {
+  if (!cart.length) { 
+    return; 
+  }
+  if (!orderType) {
+    
+    return;
+  }
+
+  const orderItems = cart.map(item => ({
+    name: item.name,
+    price: item.price,
+    quantity: item.qty
+  }));
+
+  const subtotal = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+  const tax = parseFloat((subtotal * 0.10).toFixed(2));
+  const total = parseFloat((subtotal + tax).toFixed(2));
+
+  const orderData = {
+    items: orderItems,
+    subtotal: subtotal,
+    tax: tax,
+    total: total,
+    type: orderType,
+    customer: {
+      name: "Guest",
+      phone: "N/A"
+    }
+  };
+
+  try {
+    // Send order to server
+    const response = await fetch('/api/orders', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(orderData)
+    });
+
+    const result = await response.json();
+
+    if (result.success) {
+alert(`Order placed successfully! Total: ₱${total.toFixed(2)}\nOrder ID: ${result.orderId}\nOrder Type: ${orderType}`);
+      
+      // Clear cart after successful order
+      cart = [];
+      renderCart();
+      
+      // Optional: Print receipt automatically
+      printReceipt();
+    }
+  } catch (error) {
+    console.error('Error:', error);
+    alert('Network error. Please check your connection.');
+  }
+}
+
+// ============================
+// MENU BUTTON CLICK FUNCTIONS
+// ============================
+function addItem(name, price) {
+  if (!name || !price) return;
+  addToCart(name, price);
+  document.querySelector('.cart')?.scrollIntoView({ behavior: 'smooth' });
+}
+
+function RiceBowlMeal(name, price) { addItem(name, price); }
+function HotSizzlers(name, price) { addItem(name, price); }
+function PartyTray(name, price) { addItem(name, price); }
+function Drinks(name, price) { addItem(name, price); }
+function Coffee(name, price) { addItem(name, price); }
+function MilkTea(name, price) { addItem(name, price); }
+function Frappe(name, price) { addItem(name, price); }
+
+// ============================
+// INITIALIZATION
+// ============================
+document.addEventListener("DOMContentLoaded", () => {
+  // Initialize category buttons
+  initCategoryButtons();
+  
+  // Render initial menu
+  renderMenu();
+  
+  // Initialize cart
+  renderCart();
+});
+
+// Fullscreen for PWA
+document.addEventListener('DOMContentLoaded', () => {
+  if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {
+    document.body.requestFullscreen();
+  }
+});
+</script>
+
+</body>
+</html>
